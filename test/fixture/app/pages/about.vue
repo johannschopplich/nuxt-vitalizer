@@ -6,8 +6,6 @@ import { vendorClass } from '../lib/vendor-widget'
   <div>
     <BaseCard>about</BaseCard>
     <FeatureList />
-    <p :class="vendorClass">
-      vendor
-    </p>
+    <p :class="vendorClass">vendor</p>
   </div>
 </template>

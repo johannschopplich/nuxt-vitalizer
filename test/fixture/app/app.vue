@@ -4,7 +4,7 @@ import logo from './assets/logo.png'
 
 <template>
   <div>
-    <img :src="logo" alt="">
+    <img :src="logo" alt="" />
     <NuxtPage />
   </div>
 </template>

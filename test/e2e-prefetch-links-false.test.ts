@@ -23,7 +23,9 @@ describe('disablePrefetchLinks (false)', async () => {
   // Proves Nuxt prefetches the banner chunk unaided, so the script prefetch zeros in the other suites
   // mean something.
   it('renders a prefetch link for the chunk of the unmounted cookie banner', async () => {
-    const chunks = await Promise.all(prefetched(html, 'script').map(link => $fetch<string>(link.href)))
+    const chunks = await Promise.all(
+      prefetched(html, 'script').map((link) => $fetch<string>(link.href)),
+    )
 
     expect(chunks).toContainEqual(expect.stringContaining('CookieBanner'))
   })

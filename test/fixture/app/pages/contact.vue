@@ -12,11 +12,7 @@ async function loadWidget() {
 
 <template>
   <div>
-    <p :class="vendorClass">
-      vendor
-    </p>
-    <button type="button" :class="widgetClass" @click="loadWidget">
-      load
-    </button>
+    <p :class="vendorClass">vendor</p>
+    <button type="button" :class="widgetClass" @click="loadWidget">load</button>
   </div>
 </template>

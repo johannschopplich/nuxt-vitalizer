@@ -6,7 +6,10 @@ if (import.meta.server) {
   useHead({
     title: 'Nuxt Vitalizer',
     link: [
-      { rel: 'stylesheet', href: 'https://cdn.jsdelivr.net/npm/@exampledev/new.css@1.1.2/new.min.css' },
+      {
+        rel: 'stylesheet',
+        href: 'https://cdn.jsdelivr.net/npm/@exampledev/new.css@1.1.2/new.min.css',
+      },
     ],
   })
 }
@@ -18,12 +21,7 @@ if (import.meta.server) {
   </header>
 
   <h2>Images</h2>
-  <img
-    v-if="NuxtIcon"
-    :src="NuxtIcon"
-    alt="Nuxt icon"
-    class="icon"
-  >
+  <img v-if="NuxtIcon" :src="NuxtIcon" alt="Nuxt icon" class="icon" />
 </template>
 
 <style>

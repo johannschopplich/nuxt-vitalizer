@@ -46,25 +46,23 @@ export default defineNuxtModule<ModuleOptions>({
   },
   setup(options, nuxt) {
     if ('disableStylesheets' in options)
-      useLogger(name).warn('`disableStylesheets` has been removed: Nuxt 4.6 fixed the duplicate stylesheet links it worked around (https://github.com/nuxt/nuxt/issues/35255). Delete it from your `vitalizer` options.')
+      useLogger(name).warn(
+        '`disableStylesheets` has been removed: Nuxt 4.6 fixed the duplicate stylesheet links it worked around (https://github.com/nuxt/nuxt/issues/35255). Delete it from your `vitalizer` options.',
+      )
 
     // Leaves the dev manifest as Nuxt builds it, so `nuxt dev` renders every hint.
-    if (nuxt.options.dev)
-      return
+    if (nuxt.options.dev) return
 
-    if (!options.disablePrefetchLinks && !options.disablePreloadLinks)
-      return
+    if (!options.disablePrefetchLinks && !options.disablePreloadLinks) return
 
     nuxt.hook('build:manifest', (manifest) => {
       let isManifestChanged = false
 
       for (const entry of Object.values(manifest)) {
-        if (stripResourceHints(entry, options))
-          isManifestChanged = true
+        if (stripResourceHints(entry, options)) isManifestChanged = true
       }
 
-      if (isManifestChanged)
-        useLogger(name).success('Optimized Web Vitals')
+      if (isManifestChanged) useLogger(name).success('Optimized Web Vitals')
     })
   },
 })

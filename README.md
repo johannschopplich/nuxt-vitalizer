@@ -44,12 +44,12 @@ That is `disablePrefetchLinks: 'dynamicImports'`, the default: every `<link rel=
 
 Measured on Nuxt 4.6.4 with the fixture in `test/fixture`: three routes, one component shared between two of them, one stylesheet imported from a plain `.ts` module, one from a dynamically imported one, one lazy component that stays unmounted, one image above Vite's inline limit, and a global stylesheet registered through `nuxt.config`. The e2e suite asserts every number below.
 
-| `vitalizer` options | `modulepreload` | `prefetch` (script) | `prefetch` (image) | `stylesheet` |
-| --- | --- | --- | --- | --- |
-| *(defaults)* | 4 | 0 | 1 | 2 |
-| `disablePrefetchLinks: true` | 4 | 0 | 0 | 2 |
-| `disablePrefetchLinks: false` | 4 | 3 | 1 | 2 |
-| `disablePrefetchLinks: false`, `disablePreloadLinks: true` | 0 | 0 | 1 | 2 |
+| `vitalizer` options                                        | `modulepreload` | `prefetch` (script) | `prefetch` (image) | `stylesheet` |
+| ---------------------------------------------------------- | --------------- | ------------------- | ------------------ | ------------ |
+| _(defaults)_                                               | 4               | 0                   | 1                  | 2            |
+| `disablePrefetchLinks: true`                               | 4               | 0                   | 0                  | 2            |
+| `disablePrefetchLinks: false`                              | 4               | 3                   | 1                  | 2            |
+| `disablePrefetchLinks: false`, `disablePreloadLinks: true` | 0               | 0                   | 1                  | 2            |
 
 Row three is what Nuxt does on its own. Row four adds `disablePreloadLinks` to row three, and the script prefetches go with the `modulepreload` links, because Nuxt derives them from the preload set.
 
@@ -102,10 +102,10 @@ Nuxt does prune individual bad hints as they are found, for example in [nuxt#353
 
 ## Module Options
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
+| Option                 | Type                          | Default            | Description                                                                                                                                                                                                |
+| ---------------------- | ----------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `disablePrefetchLinks` | `boolean \| 'dynamicImports'` | `'dynamicImports'` | Whether to remove prefetch links from the HTML. `'dynamicImports'` drops only the links Nuxt renders for dynamic imports; `true` drops every prefetch link, images included; `false` disables the feature. |
-| `disablePreloadLinks` | `boolean` | `false` | Whether to remove `modulepreload` links from the HTML. Also drops the script prefetch links of dynamically imported chunks, since Nuxt derives those from the preload set. |
+| `disablePreloadLinks`  | `boolean`                     | `false`            | Whether to remove `modulepreload` links from the HTML. Also drops the script prefetch links of dynamically imported chunks, since Nuxt derives those from the preload set.                                 |
 
 ## Migrating to v4
 

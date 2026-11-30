@@ -5,11 +5,11 @@ export interface HeadLink {
 }
 
 export function prefetched(html: string, as: string): HeadLink[] {
-  return headLinks(html).filter(link => link.rel === 'prefetch' && link.as === as)
+  return headLinks(html).filter((link) => link.rel === 'prefetch' && link.as === as)
 }
 
 export function countLinks(html: string, rel: string): number {
-  return headLinks(html).filter(link => link.rel === rel).length
+  return headLinks(html).filter((link) => link.rel === rel).length
 }
 
 /** The four numbers the README's option matrix quotes for a row. */
@@ -23,9 +23,7 @@ export function linkCounts(html: string): Record<string, number> {
 }
 
 function headLinks(html: string): HeadLink[] {
-  return [
-    ...html.matchAll(/<link\b([^>]*)>/g),
-  ].map(([, attributes]) => ({
+  return [...html.matchAll(/<link\b([^>]*)>/g)].map(([, attributes]) => ({
     rel: attribute(attributes!, 'rel') ?? '',
     as: attribute(attributes!, 'as'),
     href: attribute(attributes!, 'href') ?? '',

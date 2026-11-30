@@ -1,7 +1,5 @@
 <template>
-  <aside class="cookie-banner">
-    cookie banner
-  </aside>
+  <aside class="cookie-banner">cookie banner</aside>
 </template>
 
 <style scoped>

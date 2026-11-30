@@ -9,9 +9,7 @@ const hasConsent = ref(true)
   <div>
     <BaseCard>home</BaseCard>
     <PricingSection />
-    <p :class="vendorClass">
-      vendor
-    </p>
+    <p :class="vendorClass">vendor</p>
     <LazyCookieBanner v-if="!hasConsent" />
   </div>
 </template>

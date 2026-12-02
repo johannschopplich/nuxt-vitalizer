@@ -6,8 +6,11 @@ Better Largest Contentful Paint scores for your [Nuxt](https://nuxt.com) app in 
 
 - [✨ &nbsp;Release Notes](https://github.com/johannschopplich/nuxt-vitalizer/releases)
 
+> [!NOTE]
+> Nuxt 4.7 solves the problem this module was built for: it holds prefetch links back until the app has hydrated ([nuxt#36794](https://github.com/nuxt/nuxt/pull/36794)), so they no longer delay the LCP. What the module still adds is the removal of `modulepreload` links, and of prefetch links for apps that want fewer requests.
+
 > [!IMPORTANT]
-> This moves the Lighthouse score, and only sometimes the field metric. Lighthouse's Lantern simulator counts every request that finishes before the observed LCP against the critical path, so removing one shortens the simulation. Measure with [CrUX](https://developer.chrome.com/docs/crux) before and after.
+> The module moves the Lighthouse score, and only sometimes the field metric. Lighthouse's Lantern simulator counts every request that finishes before the observed LCP against the critical path, so removing one shortens the simulation. Measure with [CrUX](https://developer.chrome.com/docs/crux) before and after.
 
 ## Features
 

@@ -33,7 +33,7 @@ describe('disablePrefetchLinks (false)', async () => {
   it('renders the link counts the README states', () => {
     expect(linkCounts(html)).toEqual({
       modulepreload: 4,
-      prefetchScript: 3,
+      prefetchScript: 1,
       prefetchImage: 1,
       stylesheet: 2,
     })

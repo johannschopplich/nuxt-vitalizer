@@ -22,12 +22,15 @@ export function linkCounts(html: string): Record<string, number> {
   }
 }
 
+// Nuxt marks a stylesheet it inlined with a `disabled` link, which the browser never fetches.
 function headLinks(html: string): HeadLink[] {
-  return [...html.matchAll(/<link\b([^>]*)>/g)].map(([, attributes]) => ({
-    rel: attribute(attributes!, 'rel') ?? '',
-    as: attribute(attributes!, 'as'),
-    href: attribute(attributes!, 'href') ?? '',
-  }))
+  return [...html.matchAll(/<link\b([^>]*)>/g)]
+    .filter(([, attributes]) => !/(?:^|\s)disabled(?:\s|=|$)/.test(attributes!))
+    .map(([, attributes]) => ({
+      rel: attribute(attributes!, 'rel') ?? '',
+      as: attribute(attributes!, 'as'),
+      href: attribute(attributes!, 'href') ?? '',
+    }))
 }
 
 // A leading `\b` would match the tail of `data-rel` too, since a hyphen counts as a word boundary.

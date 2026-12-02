@@ -9,7 +9,6 @@ describe('disablePreloadLinks (true)', async () => {
     rootDir: join(import.meta.dirname, 'fixture'),
     nuxtConfig: {
       vitalizer: {
-        disablePrefetchLinks: false,
         disablePreloadLinks: true,
       },
     },

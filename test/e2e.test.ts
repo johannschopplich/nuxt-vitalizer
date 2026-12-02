@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { $fetch, setup } from '@nuxt/test-utils/e2e'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { linkCounts } from './head-links'
+import { linkCounts, prefetched } from './head-links'
 
 describe('default options', async () => {
   await setup({
@@ -15,10 +15,20 @@ describe('default options', async () => {
     html = await $fetch<string>('/')
   })
 
+  // Proves Nuxt prefetches the banner chunk unaided, so the script prefetch zeros in the other suites
+  // mean something.
+  it('renders a prefetch link for the unmounted CookieBanner chunk', async () => {
+    const chunks = await Promise.all(
+      prefetched(html, 'script').map((link) => $fetch<string>(link.href)),
+    )
+
+    expect(chunks).toContainEqual(expect.stringContaining('CookieBanner'))
+  })
+
   it('renders the link counts the README states', () => {
     expect(linkCounts(html)).toEqual({
       modulepreload: 4,
-      prefetchScript: 0,
+      prefetchScript: 1,
       prefetchImage: 1,
       stylesheet: 2,
     })

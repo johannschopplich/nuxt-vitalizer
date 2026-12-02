@@ -20,7 +20,6 @@ describe('disablePrefetchLinks (true)', async () => {
     html = await $fetch<string>('/')
   })
 
-  // The default mode leaves the image standing, which is the whole difference between the two.
   it('renders no prefetch link at all', () => {
     expect(countLinks(html, 'prefetch')).toBe(0)
   })

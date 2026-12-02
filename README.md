@@ -7,11 +7,11 @@ Better Largest Contentful Paint scores for your [Nuxt](https://nuxt.com) app in 
 - [✨ &nbsp;Release Notes](https://github.com/johannschopplich/nuxt-vitalizer/releases)
 
 > [!IMPORTANT]
-> This moves the Lighthouse score, and only sometimes the field metric. Lighthouse's Lantern simulator counts every request that finishes before the observed LCP against the critical path, prefetches included, so removing them shortens the simulation. In the field those same prefetches make the next navigation faster. Measure with [CrUX](https://developer.chrome.com/docs/crux) before and after.
+> This moves the Lighthouse score, and only sometimes the field metric. Lighthouse's Lantern simulator counts every request that finishes before the observed LCP against the critical path, so removing one shortens the simulation. Measure with [CrUX](https://developer.chrome.com/docs/crux) before and after.
 
 ## Features
 
-- 🔗 [No prefetch links for dynamic imports](#disable-prefetch-links-for-dynamic-imports), on by default
+- 🔗 [Optional removal of prefetch links for dynamic imports](#disable-prefetch-links-for-dynamic-imports)
 - 🪶 [Optional removal of `modulepreload` links](#disable-preload-links)
 - 🧪 Build-time only, no runtime code in your bundle
 - 🦾 SSR-ready
@@ -38,36 +38,36 @@ export default defineNuxtConfig({
 })
 ```
 
-That is `disablePrefetchLinks: 'dynamicImports'`, the default: every `<link rel="prefetch">` Nuxt renders for a dynamic import is gone from the next build. `disablePreloadLinks` is off until you turn it on.
+Without options, the module leaves the HTML as Nuxt renders it.
 
 ## What Each Option Changes
 
 Measured on Nuxt 4.7.1 with the fixture in `test/fixture`: three routes, one component shared between two of them, one stylesheet imported from a plain `.ts` module, one from a dynamically imported one, one lazy component that stays unmounted, one image above Vite's inline limit, and a global stylesheet registered through `nuxt.config`. The e2e suite asserts every number below.
 
-| `vitalizer` options                                        | `modulepreload` | `prefetch` (script) | `prefetch` (image) | `stylesheet` |
-| ---------------------------------------------------------- | --------------- | ------------------- | ------------------ | ------------ |
-| _(defaults)_                                               | 4               | 0                   | 1                  | 2            |
-| `disablePrefetchLinks: true`                               | 4               | 0                   | 0                  | 2            |
-| `disablePrefetchLinks: false`                              | 4               | 1                   | 1                  | 2            |
-| `disablePrefetchLinks: false`, `disablePreloadLinks: true` | 0               | 0                   | 1                  | 2            |
+| `vitalizer` options                      | `modulepreload` | `prefetch` (script) | `prefetch` (image) | `stylesheet` |
+| ---------------------------------------- | --------------- | ------------------- | ------------------ | ------------ |
+| _(defaults)_                             | 4               | 1                   | 1                  | 2            |
+| `disablePrefetchLinks: 'dynamicImports'` | 4               | 0                   | 1                  | 2            |
+| `disablePrefetchLinks: true`             | 4               | 0                   | 0                  | 2            |
+| `disablePreloadLinks: true`              | 0               | 0                   | 1                  | 2            |
 
-Row three is what Nuxt does on its own. Row four adds `disablePreloadLinks` to row three, and the script prefetches go with the `modulepreload` links, because Nuxt derives them from the preload set.
+Row one is what Nuxt does on its own. In row four the script prefetches go with the `modulepreload` links, because Nuxt derives them from the preload set.
 
 ### Disable Prefetch Links for Dynamic Imports
 
-Nuxt renders a `<link rel="prefetch">` for every dynamic import the current page does not mount, such as a lazy component behind a `v-if`. Each one is a request the browser starts before it knows whether the chunk is needed. The default, `disablePrefetchLinks: 'dynamicImports'`, removes these links.
-
-Set `disablePrefetchLinks` to `true` to drop every prefetch link instead, images included:
+Nuxt renders a `<link rel="prefetch">` for every dynamic import the current page does not mount, such as a lazy component behind a `v-if`. Unless you turn off `experimental.deferPrefetchHints`, Nuxt holds these links back until the app has hydrated, so they do not compete with the LCP. On the fixture under Slow 4G and 4× CPU throttling, the LCP lands at 1.9 s with and without them, and the prefetches start about 380 ms after it. Remove them anyway when the next navigation rarely needs those chunks:
 
 ```ts
 export default defineNuxtConfig({
   modules: ['nuxt-vitalizer'],
 
   vitalizer: {
-    disablePrefetchLinks: true,
+    disablePrefetchLinks: 'dynamicImports',
   },
 })
 ```
+
+`disablePrefetchLinks: true` drops every prefetch link instead, images included.
 
 Neither setting stops the prefetching `<NuxtLink>` starts in the browser.
 
@@ -102,10 +102,16 @@ Nuxt does prune individual bad hints as they are found, for example in [nuxt#353
 
 ## Module Options
 
-| Option                 | Type                          | Default            | Description                                                                                                                                                                                                |
-| ---------------------- | ----------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `disablePrefetchLinks` | `boolean \| 'dynamicImports'` | `'dynamicImports'` | Whether to remove prefetch links from the HTML. `'dynamicImports'` drops only the links Nuxt renders for dynamic imports; `true` drops every prefetch link, images included; `false` disables the feature. |
-| `disablePreloadLinks`  | `boolean`                     | `false`            | Whether to remove `modulepreload` links from the HTML. Also drops the script prefetch links of dynamically imported chunks, since Nuxt derives those from the preload set.                                 |
+| Option                 | Type                          | Default | Description                                                                                                                                                                                                |
+| ---------------------- | ----------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `disablePrefetchLinks` | `boolean \| 'dynamicImports'` | `false` | Whether to remove prefetch links from the HTML. `'dynamicImports'` drops only the links Nuxt renders for dynamic imports; `true` drops every prefetch link, images included; `false` disables the feature. |
+| `disablePreloadLinks`  | `boolean`                     | `false` | Whether to remove `modulepreload` links from the HTML. Also drops the script prefetch links of dynamically imported chunks, since Nuxt derives those from the preload set.                                 |
+
+## Migrating to v5
+
+**Nuxt 4.7 is required.** On Nuxt 4.0–4.6, Nuxt skips the module with the warning ``Module `nuxt-vitalizer` is disabled due to incompatibility issues`` and builds without it. The last release for Nuxt 4.6 is v4.0.0.
+
+**Prefetch links stay by default.** `disablePrefetchLinks` defaults to `false` instead of `'dynamicImports'`, since Nuxt 4.7 activates prefetch links only after hydration. Set `disablePrefetchLinks: 'dynamicImports'` to keep removing them.
 
 ## Migrating to v4
 

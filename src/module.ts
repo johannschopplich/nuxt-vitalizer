@@ -10,7 +10,10 @@ export interface ModuleOptions {
    * `'dynamicImports'` drops the links Nuxt renders for dynamic imports, such as lazy components
    * that the current page never mounts. `true` drops every prefetch link, images included.
    *
-   * @default 'dynamicImports'
+   * Off by default: with `experimental.deferPrefetchHints`, on by default, Nuxt holds prefetch links
+   * back until the app has hydrated, so they do not compete with the Largest Contentful Paint.
+   *
+   * @default false
    */
   disablePrefetchLinks?: boolean | 'dynamicImports'
 
@@ -37,11 +40,11 @@ export default defineNuxtModule<ModuleOptions>({
     version,
     configKey: 'vitalizer',
     compatibility: {
-      nuxt: '>=4.6.0',
+      nuxt: '>=4.7.0',
     },
   },
   defaults: {
-    disablePrefetchLinks: 'dynamicImports',
+    disablePrefetchLinks: false,
     disablePreloadLinks: false,
   },
   setup(options, nuxt) {
